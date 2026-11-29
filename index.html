@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cratedig</title>
+<meta name="description" content="Find the sound you're thinking of. Describe it and Cratedig finds it in your own sound library, offline, on Windows. Drag it into your DAW or game engine.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cratedig — find the sound you're thinking of">
+<meta property="og:description" content="Describe a sound, get it from your own library. Offline search for game devs and sound designers on Windows.">
+<meta property="og:image" content="/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#131416">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one column. The hero is the product — a working Cratedig window, sound-first — and each section below reads
+   like a panel of the same app: charcoal crate, amber label, green for sound. */
+:root {
+  --bg: #131416; --surface: #1a1b1e; --raised: #222327; --well: #0e0f11; --line: #2c2e33;
+  --ink: #ece8e0; --muted: #9c978d;
+  --amber: #f5b84d; --accent: #f5b84d; --amber-ink: #1d1810; --amber-soft: #f5b84d1f;
+  --img: #7db8ff; --vid: #c49bff; --snd: #5cd08a; --shadow: rgba(0, 0, 0, .55);
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", Consolas, ui-monospace, monospace;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
+  --bg: #ecebe7; --surface: #f8f7f4; --raised: #ffffff; --well: #e3e1dc; --line: #d3d0c8; --ink: #1a1b1e; --muted: #5f5b53;
+  --accent: #9a5f00; --amber-soft: #f5b84d33; --img: #2a6fd6; --vid: #7a46d8; --snd: #1f8a4c; --shadow: rgba(40, 32, 16, .22);
+  color-scheme: light } }
+:root[data-theme="light"] {
+  --bg: #ecebe7; --surface: #f8f7f4; --raised: #ffffff; --well: #e3e1dc; --line: #d3d0c8; --ink: #1a1b1e; --muted: #5f5b53;
+  --accent: #9a5f00; --amber-soft: #f5b84d33; --img: #2a6fd6; --vid: #7a46d8; --snd: #1f8a4c; --shadow: rgba(40, 32, 16, .22);
+  color-scheme: light }
+
+* { box-sizing: border-box }
+html { scroll-behavior: smooth }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.6 var(--body); padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px) }
+img { max-width: 100% }
+[hidden] { display: none !important }
+.wrap { max-width: 1160px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+h1, h2, h3 { font-family: var(--display); line-height: 1.05; text-wrap: balance; margin: 0 }
+h2 { font-size: clamp(1.8rem, 4vw, 2.75rem); font-weight: 800; letter-spacing: -0.02em }
+h3 { font-size: 1.2rem; font-weight: 600 }
+p { margin: 0 }
+a { color: inherit }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+.label { font: 500 0.75rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted) }
+.btn { display: inline-flex; align-items: center; gap: .5em; padding: .75em 1.3em; border-radius: 10px; background: var(--amber); color: var(--amber-ink); font-weight: 600; text-decoration: none; border: 0; cursor: pointer }
+.btn:hover { filter: brightness(1.06) }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line) }
+.btn[aria-disabled="true"] { opacity: .65; cursor: default; filter: none }
+.pro-tag { display: inline-block; padding: 1px 7px; border-radius: 5px; border: 1px solid var(--accent); color: var(--accent); font: 500 .7rem/1.5 var(--mono); letter-spacing: .04em; vertical-align: middle }
+
+/* nav */
+nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 20px }
+.logo { display: flex; align-items: center; gap: 10px; font: 800 1.2rem var(--display); text-decoration: none }
+.logo svg { width: 30px; height: 30px }
+nav ul { display: flex; gap: 24px; list-style: none; margin: 0; padding: 0 }
+nav ul a { text-decoration: none; color: var(--muted) }
+nav ul a:hover { color: var(--ink) }
+@media (max-width: 760px) { nav ul { display: none } }
+
+/* hero */
+.hero .wrap { padding-block: 36px 24px; display: grid; gap: 20px }
+.hero h1 { font-size: clamp(2.6rem, 7.5vw, 5.4rem); font-weight: 800; letter-spacing: -0.035em; max-width: 13ch }
+.hero h1 em { font-style: normal; color: var(--snd) }
+.hero .lede { font-size: 1.15rem; color: var(--muted); max-width: 60ch }
+.ctas { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+.ctas .small { margin-left: 4px }
+
+/* demo window: sidebar · results · details, like the app */
+.app { margin-top: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 30px 70px -36px var(--shadow); overflow: hidden }
+.titlebar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 16px; border-bottom: 1px solid var(--line); font: 0.78rem var(--mono); color: var(--muted) }
+.titlebar b { color: var(--ink); font-weight: 500 }
+.titlebar .dots { letter-spacing: 6px }
+.body { display: grid; grid-template-columns: 172px minmax(0, 1fr) 230px; min-height: 480px }
+.side { display: flex; flex-direction: column; gap: 14px; padding: 14px 10px; border-right: 1px solid var(--line) }
+.side .label { padding: 0 8px }
+.kinds { display: flex; flex-direction: column; gap: 2px }
+.kind { display: flex; align-items: center; gap: 9px; width: 100%; padding: 6px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: 500 .88rem var(--body); text-align: left; cursor: pointer }
+.kind:hover { background: var(--raised) }
+.kind[aria-pressed="true"] { background: var(--amber-soft); color: var(--accent) }
+.kind i { width: 14px; font-style: normal; text-align: center }
+.kind[data-kind="image"] i { color: var(--img) } .kind[data-kind="video"] i { color: var(--vid) } .kind[data-kind="audio"] i { color: var(--snd) }
+.kind span { flex: 1 }
+.kind small { font: .75rem var(--mono); color: var(--muted) }
+.folders { display: grid; gap: 4px; padding: 0 8px; font: .8rem var(--mono); color: var(--muted) }
+.main { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 14px }
+.search { display: flex; align-items: center; gap: 10px; border: 1px solid var(--amber); border-radius: 12px; padding: 0 14px; background: var(--well); box-shadow: 0 0 0 3px var(--amber-soft) }
+.search svg { flex: none; width: 20px; height: 20px; color: var(--amber) }
+.search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: 500 1.08rem var(--body); padding: 11px 0 }
+.tries { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
+.tries button { font: .8rem var(--body); color: var(--ink); background: none; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; cursor: pointer }
+.tries button:hover { border-color: var(--amber); color: var(--accent) }
+.count { font-size: .85rem; color: var(--muted) }
+.count b { color: var(--ink) }
+.strip { padding: 9px 10px 10px; border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(180deg, color-mix(in srgb, var(--snd) 10%, var(--surface)), var(--surface) 75%) }
+.strip-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 7px; font-size: .78rem; color: var(--muted) }
+.strip-head b { color: var(--snd); font-size: .85rem }
+.strip-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 7px }
+.sitem { display: grid; gap: 3px; min-width: 0; padding: 5px 7px; border: 1px solid transparent; border-radius: 8px; background: var(--raised); cursor: pointer; text-align: left; color: var(--ink); font: inherit }
+.sitem:hover, .sitem[aria-pressed="true"] { border-color: var(--snd) }
+.sitem svg { height: 26px; width: 100%; color: var(--snd) }
+.sitem span { font: .72rem var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.results { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; align-content: start }
+.results.rows { grid-template-columns: minmax(0, 1fr); gap: 6px }
+.empty { grid-column: 1 / -1; padding: 40px 10px; text-align: center; color: var(--muted) }
+.card { display: grid; min-width: 0; padding: 0; border: 1px solid transparent; border-radius: 10px; overflow: hidden; background: var(--raised); color: var(--ink); font: inherit; text-align: left; cursor: pointer }
+.card:hover { border-color: color-mix(in srgb, var(--amber) 55%, transparent) }
+.card[aria-pressed="true"] { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber) }
+.thumb { position: relative; aspect-ratio: 4 / 3; max-width: 100%; background: var(--well) }
+.thumb svg.wave { position: absolute; inset: 12% 6%; width: 88%; height: 76%; color: var(--snd) }
+.thumb .tc { position: absolute; right: 6px; bottom: 6px; font: 500 .68rem/1 var(--mono); color: #fff; background: rgba(10, 12, 16, .75); padding: 3px 5px; border-radius: 4px }
+.cap { display: flex; align-items: center; gap: 7px; padding: 7px 9px; min-width: 0 }
+.cap i { flex: none; width: 7px; height: 7px; border-radius: 50% }
+.cap span { font: .76rem var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.k-image i { background: var(--img) } .k-video i { background: var(--vid) } .k-audio i { background: var(--snd) }
+.row { display: grid; grid-template-columns: 18px minmax(0, 34%) minmax(0, 1fr); align-items: center; gap: 12px; min-width: 0; height: 52px; padding: 0 12px; border: 1px solid transparent; border-radius: 10px; background: var(--raised); color: var(--ink); font: inherit; text-align: left; cursor: pointer }
+.row:hover { border-color: color-mix(in srgb, var(--amber) 55%, transparent) }
+.row[aria-pressed="true"] { border-color: var(--amber); box-shadow: 0 0 0 1px var(--amber) }
+.row > i { font-style: normal; color: var(--snd) }
+.row .t { display: grid; min-width: 0 }
+.row .t span { font: .8rem var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.row .t small { font-size: .72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.row svg { height: 32px; width: 100%; color: var(--snd) }
+.details { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-left: 1px solid var(--line); min-width: 0 }
+.details .pv { aspect-ratio: 4 / 3; max-width: 100%; border-radius: 10px; background: var(--well); position: relative; overflow: hidden }
+.details .pv svg.wave { position: absolute; inset: 14% 6%; width: 88%; height: 72%; color: var(--snd) }
+.details h4 { margin: 0; font: 600 .95rem var(--body); overflow-wrap: anywhere }
+.details .acts { display: flex; flex-wrap: wrap; gap: 6px }
+.details .acts span { padding: 4px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--raised); font-size: .78rem }
+.details .acts span:first-child { background: var(--amber); border-color: var(--amber); color: var(--amber-ink); font-weight: 600 }
+.details dl { display: grid; grid-template-columns: 76px 1fr; gap: 4px 8px; margin: 0; font-size: .8rem }
+.details dt { color: var(--muted) }
+.details dd { margin: 0; overflow-wrap: anywhere }
+.details .none { margin: auto; text-align: center; color: var(--muted); font-size: .85rem }
+.note { padding: 10px 16px; border-top: 1px solid var(--line); font-size: .8rem; color: var(--muted) }
+@media (max-width: 960px) { .body { grid-template-columns: 150px minmax(0, 1fr) } .details { display: none } }
+@media (max-width: 640px) {
+  .body { grid-template-columns: minmax(0, 1fr) }
+  .side { border-right: 0; border-bottom: 1px solid var(--line); padding: 10px }
+  .kinds { flex-direction: row; flex-wrap: wrap }
+  .kind { width: auto } .kind small, .folders, .side .label { display: none }
+}
+
+/* sample artwork (picture content, same in both themes) */
+.a-brick { background: repeating-linear-gradient(0deg, #5d2419 0 3px, transparent 3px 20px), repeating-linear-gradient(90deg, #5d2419 0 3px, transparent 3px 40px), linear-gradient(135deg, #b84b33, #8f3524) }
+.a-forest { background: repeating-linear-gradient(90deg, rgba(25, 35, 30, .55) 0 7px, transparent 7px 34px), linear-gradient(180deg, #d4dcd8, #8a9b92 50%, #2e3d35) }
+.a-hall { background: linear-gradient(180deg, transparent 62%, #8d7b34 62%), radial-gradient(ellipse at 50% 52%, #4d4322 0 7%, transparent 8%), linear-gradient(180deg, #f2e9a8, #d6c25f) }
+.a-rain { background: radial-gradient(circle at 30% 40%, rgba(255, 255, 255, .55) 0 2px, transparent 3px) 0 0 / 17px 23px, radial-gradient(circle at 70% 70%, rgba(255, 255, 255, .4) 0 1.5px, transparent 2.5px) 0 0 / 23px 19px, linear-gradient(180deg, #8a96a3, #4c5662) }
+.a-city { background: repeating-linear-gradient(100deg, rgba(255, 255, 255, .14) 0 1px, transparent 1px 9px), linear-gradient(180deg, #1b2533, #34404f 60%, #c98a3d 61%, #2a2f38 64%) }
+.a-cave { background: radial-gradient(ellipse at 50% 70%, #0b0d10 0 22%, transparent 23%), radial-gradient(ellipse at 50% 60%, #3b3f46 0 40%, transparent 41%), linear-gradient(180deg, #5a5f66, #23262b) }
+
+/* sections */
+section { padding-block: 72px }
+.section-head { display: grid; gap: 12px; margin-bottom: 36px; max-width: 62ch }
+.section-head p { color: var(--muted); font-size: 1.05rem }
+.apps { padding-block: 6px 20px; color: var(--muted); font-size: .95rem }
+.apps b { color: var(--ink); font-weight: 600 }
+
+.feats { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); border-top: 2px solid var(--snd) }
+.feats > div { padding: 24px 24px 24px 0; display: grid; gap: 10px; align-content: start; min-width: 0 }
+.feats > div + div { border-left: 1px solid var(--line); padding-left: 24px }
+@media (max-width: 820px) { .feats > div + div { border-left: 0; padding-left: 0; border-top: 1px solid var(--line) } }
+.feats p { color: var(--muted) }
+.feats q { font-family: var(--mono); font-size: .9rem; color: var(--ink); quotes: "“" "”" }
+.formats { margin-top: 20px; font: .85rem var(--mono); color: var(--muted) }
+
+.also { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px }
+.also > div { display: grid; gap: 8px; align-content: start; padding-top: 14px; border-top: 2px solid var(--line) }
+.also h3 { display: flex; align-items: center; gap: 10px }
+.also h3 i { width: 10px; height: 10px; border-radius: 50% }
+.also p { color: var(--muted) }
+.also .fmt { font: .8rem var(--mono); color: var(--muted) }
+
+.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px }
+.tool { display: grid; gap: 16px; align-content: start; min-width: 0; padding: 28px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface) }
+.tool > p { color: var(--muted) }
+.menu { justify-self: start; min-width: 0; max-width: 100%; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); box-shadow: 0 14px 34px -20px var(--shadow); font-size: .9rem }
+.menu div { padding: 6px 14px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.menu div.hl { background: var(--amber-soft); color: var(--accent); font-weight: 600 }
+.menu hr { border: 0; border-top: 1px solid var(--line); margin: 5px 4px }
+.chat { display: grid; gap: 10px; font-size: .9rem; min-width: 0 }
+.chat .you { justify-self: end; max-width: 85%; padding: 8px 12px; border-radius: 12px 12px 4px 12px; background: var(--raised); border: 1px solid var(--line) }
+.chat .ai { display: grid; gap: 6px; padding: 10px 12px; border-radius: 12px 12px 12px 4px; border: 1px solid var(--line); min-width: 0 }
+.chat .ai .tool-call { font: .75rem var(--mono); color: var(--muted) }
+.chat .ai code { display: block; font: .78rem var(--mono); color: var(--ink); overflow-wrap: anywhere }
+.chat .ai code b { color: var(--snd); font-weight: 500 }
+.small { font-size: .82rem; color: var(--muted) }
+
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px; counter-reset: s }
+.steps li { counter-increment: s; display: grid; gap: 8px; align-content: start }
+.steps li::before { content: counter(s); font: 800 2.6rem/1 var(--display); color: var(--accent) }
+.steps p { color: var(--muted) }
+
+.private { background: var(--surface); border-block: 1px solid var(--line) }
+.private ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 28px }
+.private li { display: grid; gap: 6px; border-top: 2px solid var(--amber); padding-top: 14px }
+.private li b { font: 600 1.1rem var(--display) }
+.private li span { color: var(--muted) }
+
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; max-width: 840px }
+.plan { border: 1px solid var(--line); border-radius: 14px; padding: 28px; display: grid; gap: 16px; align-content: start; background: var(--surface) }
+.plan.pro { border: 2px solid var(--amber) }
+.price { font: 800 3rem/1 var(--display); letter-spacing: -0.03em }
+.price small { font: 400 1rem var(--body); color: var(--muted); letter-spacing: 0 }
+.plan ul { margin: 0; padding-left: 1.1em; display: grid; gap: 6px }
+.plan li::marker { color: var(--accent) }
+
+.faq { max-width: 760px; display: grid; border-top: 1px solid var(--line) }
+.faq details { border-bottom: 1px solid var(--line); padding: 18px 0 }
+.faq summary { cursor: pointer; font: 600 1.1rem var(--display) }
+.faq details p { margin-top: 10px; color: var(--muted); max-width: 65ch }
+
+.download .box { border: 2px solid var(--amber); border-radius: 14px; padding: 36px; display: grid; gap: 16px; justify-items: start; background: var(--surface) }
+.download p { color: var(--muted); max-width: 60ch }
+footer .wrap { padding-block: 28px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--line) }
+
+@media (prefers-reduced-motion: no-preference) {
+  .card, .sitem, .row { animation: rise .3s ease-out both }
+  @keyframes rise { from { transform: translateY(5px) } to { transform: none } }
+}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="logo" href="#top" aria-label="Cratedig home">
+    <svg viewBox="0 0 1024 1024" aria-hidden="true"><rect x="32" y="32" width="960" height="960" rx="220" fill="#1f232b"/><rect x="176" y="292" width="672" height="64" rx="28" fill="#f5b84d"/><rect x="206" y="330" width="612" height="430" rx="36" fill="#f5b84d"/><rect x="206" y="482" width="612" height="22" fill="#1a1f28"/><rect x="206" y="630" width="612" height="22" fill="#1a1f28"/><rect x="432" y="388" width="160" height="56" rx="28" fill="#1a1f28"/></svg>
+    Cratedig
+  </a>
+  <ul><li><a href="#sound">Sound search</a></li><li><a href="#tools">Your tools</a></li><li><a href="#private">Privacy</a></li><li><a href="#pricing">Pricing</a></li></ul>
+  <a class="btn" href="#download">Get the demo</a>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <h1>Find the sound you’re <em>thinking of.</em></h1>
+  <p class="lede">Describe it, and Cratedig finds it in your own sound library: “door creak”, “footsteps on gravel”, “distant explosion”. It listens to every file on your PC, so badly named sample packs and old project folders are searchable too. Then drag the result straight into your DAW or game engine.</p>
+  <div class="ctas"><a class="btn itch-link" href="#download">Download the free demo</a><span class="small">Windows 10 and 11 · works offline</span></div>
+
+  <div class="app" role="region" aria-label="Try the search">
+    <div class="titlebar"><span><b>Cratedig</b> · 31,540 files · works offline</span><span class="dots" aria-hidden="true">— ▢ ✕</span></div>
+    <div class="body">
+      <div class="side">
+        <span class="label">Library</span>
+        <div class="kinds" role="group" aria-label="File type">
+          <button class="kind" data-kind="all" aria-pressed="true"><i>◈</i><span>Everything</span><small></small></button>
+          <button class="kind" data-kind="image" aria-pressed="false"><i>▣</i><span>Images</span><small></small></button>
+          <button class="kind" data-kind="video" aria-pressed="false"><i>▶</i><span>Video</span><small></small></button>
+          <button class="kind" data-kind="audio" aria-pressed="false"><i>∿</i><span>Sounds</span><small></small></button>
+        </div>
+        <span class="label">Folders</span>
+        <div class="folders"><span>▸ SFX</span><span>▸ Sample packs</span><span>▸ Game project</span><span>▸ Refs</span></div>
+      </div>
+      <div class="main">
+        <label class="search" for="q">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" value="creepy door creak" autocomplete="off" aria-label="Describe the sound you want">
+        </label>
+        <div class="tries"><span class="label">Try</span>
+          <button>creepy door creak</button><button>footsteps on gravel</button><button>sword swing</button><button>coin pickup</button><button>rain ambience</button><button>distant explosion</button>
+        </div>
+        <div class="count" id="count" aria-live="polite"></div>
+        <div class="strip" id="strip" hidden></div>
+        <div class="results" id="results"></div>
+      </div>
+      <aside class="details" id="details" aria-label="File details"></aside>
+    </div>
+    <p class="note">This demo searches a small example library with keyword matching in your browser. The app runs an AI model on your PC that listens to the sounds themselves, so “eerie wooden squeak” finds the same creak even if the file is called <code>SFX_0412.wav</code>.</p>
+  </div>
+  <p class="apps">Drag any result into <b>Reaper</b>, <b>Ableton</b>, <b>FL Studio</b>, <b>Audacity</b>, <b>Unity</b>, <b>Godot</b>, <b>Unreal</b>, <b>FMOD Studio</b> or any Windows app, the same way you drag from File Explorer.</p>
+</div></header>
+
+<section id="sound"><div class="wrap">
+  <div class="section-head">
+    <span class="label">Sound search</span>
+    <h2>Every sound you own, searchable by how it sounds.</h2>
+    <p>Sample packs, old game projects, field recordings, that folder of downloads called “sfx new FINAL”. Cratedig reads them once and then finds sounds by description, not by file name.</p>
+  </div>
+  <div class="feats">
+    <div><h3>Describe it</h3><p>Type what you hear in your head. The model matches the sound itself, so you get the creak even when the file is called <code>door_03b.wav</code> or <code>SFX_0412.wav</code>.</p><q>metal gate slam with echo</q></div>
+    <div><h3>Hear it</h3><p>Hover a result to play it. The Sounds view lists every file as a waveform row, and each search shows its closest sounds in their own row at the top.</p><q>short UI blip, high and soft</q></div>
+    <div><h3>Use it</h3><p>Drag it into your DAW, your engine or a folder. Right-click to open it in Audacity or your editor of choice, show it in Explorer or copy its path.</p><q>crowd cheering in a stadium</q></div>
+  </div>
+  <p class="formats">WAV · MP3 · OGG · FLAC · M4A — short one-shots are handled as well as long ambiences.</p>
+</div></section>
+
+<section id="also"><div class="wrap">
+  <div class="section-head">
+    <span class="label">Also in the crate</span>
+    <h2>Textures, references and footage too.</h2>
+    <p>The same search box looks inside your pictures and video clips, so one library covers a whole game project.</p>
+  </div>
+  <div class="also">
+    <div><h3><i style="background:var(--img)"></i>Images</h3><span class="fmt">JPG · PNG · WebP · GIF · BMP</span><p>Find textures and reference shots by what’s in them: “mossy stone wall”, “neon street at night”.</p></div>
+    <div><h3><i style="background:var(--vid)"></i>Video</h3><span class="fmt">MP4 · WebM</span><p>Searched frame by frame. Hover and the preview jumps to the moment that matches.</p></div>
+  </div>
+</div></section>
+
+<section id="tools"><div class="wrap">
+  <div class="section-head">
+    <span class="label">Your tools</span>
+    <h2>Works with the apps you already use.</h2>
+    <p>Cratedig finds the file. Your editor, your DAW and your AI assistant do the rest.</p>
+  </div>
+  <div class="tools">
+    <div class="tool">
+      <h3>Edit in your own apps</h3>
+      <p>Pick your editor once for each kind of file: Audacity or Reaper for sounds, Photoshop or GIMP for textures. Then right-click any result and edit it there. Save, and Cratedig picks up the change on its own.</p>
+      <div class="menu" aria-hidden="true">
+        <div class="hl">Edit in Audacity</div>
+        <div>Edit with another app…</div>
+        <hr>
+        <div>Show in folder</div>
+        <div>Copy path</div>
+        <div>Open</div>
+      </div>
+    </div>
+    <div class="tool">
+      <h3>AI assistants <span class="pro-tag">Full version</span></h3>
+      <p>Let Claude, Cursor and other assistants that support MCP search your sound library while you build. Ask for a sound and get your own files back, with their paths and look-alikes.</p>
+      <div class="chat" aria-label="Example conversation">
+        <div class="you">Find a creepy door creak for the cellar scene and add it to Assets/Audio</div>
+        <div class="ai">
+          <span class="tool-call">cratedig · search_files “creepy door creak”, sounds</span>
+          <code><b>door_creak_slow.wav</b> · 0:03 · D:\SFX\Foley</code>
+          <code><b>SFX_0412.wav</b> · 0:02 · D:\Sample packs\Horror Vol 2</code>
+          <span>The first one is a slow wooden creak, about 3 seconds. Copying it to Assets/Audio now.</span>
+        </div>
+      </div>
+      <p class="small">Runs on this PC only, needs a private token, and can only look: assistants can’t change, move or delete your files.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <div class="section-head">
+    <span class="label">How it works</span>
+    <h2>Point it at your folders. That’s the setup.</h2>
+  </div>
+  <ol class="steps">
+    <li><h3>Add your folders</h3><p>Pick your sample packs, SFX libraries and game projects. Nothing gets moved or copied.</p></li>
+    <li><h3>It listens in the background</h3><p>Indexing runs at low priority so your DAW or engine never stutters. Search works on what’s done while the rest catches up.</p></li>
+    <li><h3>Describe the sound</h3><p>File names match the instant you type. Matches by sound follow a moment later.</p></li>
+    <li><h3>Drag it in</h3><p>Into your DAW, engine or project folder. Or edit it in your own app first.</p></li>
+  </ol>
+</div></section>
+
+<section id="private" class="private"><div class="wrap">
+  <div class="section-head">
+    <span class="label">Privacy</span>
+    <h2>Your sounds never leave your PC.</h2>
+    <p>The AI runs on your own computer. No uploads, no cloud, and nothing of yours is used to train anything.</p>
+  </div>
+  <ul>
+    <li><b>Offline</b><span>Cratedig doesn’t connect to the internet. Search works with the cable pulled.</span></li>
+    <li><b>Read-only</b><span>It never moves, renames or deletes your files.</span></li>
+    <li><b>No account</b><span>No sign-up, no email, no login.</span></li>
+    <li><b>No tracking</b><span>No telemetry and no analytics in the app.</span></li>
+  </ul>
+</div></section>
+
+<section id="pricing"><div class="wrap">
+  <div class="section-head">
+    <span class="label">Pricing</span>
+    <h2>Pay once. Keep it.</h2>
+    <p>No subscription. Try the free demo on your own library first.</p>
+  </div>
+  <div class="plans">
+    <div class="plan">
+      <h3>Demo</h3>
+      <div class="price">$0</div>
+      <ul>
+        <li>Every file findable by name</li>
+        <li>Search by sound on your newest 2,000 files</li>
+        <li>Hover to hear, drag-out, waveform view</li>
+        <li>Edit in your own apps</li>
+      </ul>
+    </div>
+    <div class="plan pro">
+      <h3>Full version</h3>
+      <div class="price">$19 <small>one-time</small></div>
+      <ul>
+        <li>Search by sound on every file, no cap</li>
+        <li>AI assistants: Claude, Cursor and other MCP apps</li>
+        <li>Updates for version 1</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <div class="section-head"><span class="label">Questions</span><h2>Before you ask</h2></div>
+  <div class="faq">
+    <details><summary>How good is the sound search?</summary><p>It works best when you describe the sound itself (“metal clank”, “wind through trees”) rather than what it’s for (“level up”). It’s an early release, so try the demo on your own library before you buy.</p></details>
+    <details><summary>Do I need a powerful graphics card?</summary><p>No. It uses your graphics card when it can, AMD included, and falls back to the processor when it can’t. The first pass over a big library takes a while on older PCs. After that, search is fast.</p></details>
+    <details><summary>How many files can it handle?</summary><p>It’s built to stay smooth with 50,000 files and more.</p></details>
+    <details><summary>What happens when I add or edit files?</summary><p>It watches your folders and picks up new, changed and deleted files on its own, including the ones you edit in your own apps.</p></details>
+    <details><summary>Which AI assistants work with it?</summary><p>Any app that supports MCP, including Claude Desktop, Claude Code and Cursor. Cratedig shows the setup text for each one, ready to copy. It’s part of the full version.</p></details>
+    <details><summary>Why does Windows warn me when I install it?</summary><p>This early release isn’t code-signed yet, so Windows SmartScreen shows “unknown publisher”. Click More info, then Run anyway.</p></details>
+    <details><summary>Does it work on Mac?</summary><p>Not yet. Cratedig is built for Windows 10 and 11 first.</p></details>
+  </div>
+</div></section>
+
+<section id="download" class="download"><div class="wrap">
+  <div class="box">
+    <span class="label">Download</span>
+    <h2 id="download-title">Get Cratedig on itch.io</h2>
+    <p id="download-text">Download the free demo for Windows and try it on your own sound library. When you’re ready, the full version is $19, once.</p>
+    <a class="btn itch-link" id="download-btn" href="#download">Download on itch.io</a>
+  </div>
+</div></section>
+
+<footer><div class="wrap"><span>Cratedig · for Windows 10 and 11</span><span>Made for people who make games and sound.</span></div></footer>
+
+<script>
+// The itch.io page. Empty until the page is live: download buttons then say "coming soon".
+const ITCH_URL = ''
+
+for (const a of document.querySelectorAll('.itch-link')) {
+  if (ITCH_URL) { a.href = ITCH_URL; a.target = '_blank'; a.rel = 'noopener' }
+}
+if (!ITCH_URL) {
+  const b = document.getElementById('download-btn')
+  b.textContent = 'Coming soon on itch.io'
+  b.setAttribute('aria-disabled', 'true')
+  b.removeAttribute('href')
+}
+
+// shortcut: keyword matching over a fixed sample, stands in for the app's sound model on this page only
+const LIB = [
+  { k: 'audio', n: 'door_creak_slow.wav', d: 'creepy door creak slow wood wooden squeak horror eerie', m: '0:03', p: 'D:\\SFX\\Foley', s: '512 KB' },
+  { k: 'audio', n: 'SFX_0412.wav', d: 'creepy door creak hinge old squeak eerie', m: '0:02', p: 'D:\\Sample packs\\Horror Vol 2', s: '388 KB' },
+  { k: 'audio', n: 'amb_drone_low_04.wav', d: 'creepy ambience ambient low drone dark horror eerie hum', m: '2:14', p: 'D:\\SFX\\Ambience', s: '18.4 MB' },
+  { k: 'audio', n: 'fs_gravel_run_01.wav', d: 'footsteps on gravel running steps walk stones', m: '0:06', p: 'D:\\SFX\\Foley\\Footsteps', s: '1.1 MB' },
+  { k: 'audio', n: 'footstep_wood_02.ogg', d: 'footsteps on wood wooden floor steps walk creaky', m: '0:04', p: 'D:\\Game project\\Assets\\Audio', s: '96 KB' },
+  { k: 'audio', n: 'whoosh_blade_03.wav', d: 'sword swing whoosh blade slash fast air', m: '0:01', p: 'D:\\Sample packs\\Combat', s: '210 KB' },
+  { k: 'audio', n: 'metal_hit_heavy.wav', d: 'sword clash metal hit impact clang heavy', m: '0:02', p: 'D:\\Sample packs\\Combat', s: '340 KB' },
+  { k: 'audio', n: 'pickup_bright_07.wav', d: 'coin pickup collect bright chime ding ui reward', m: '0:01', p: 'D:\\Game project\\Assets\\Audio\\UI', s: '64 KB' },
+  { k: 'audio', n: 'ui_click_soft.wav', d: 'ui click soft button blip short menu', m: '0:00', p: 'D:\\Game project\\Assets\\Audio\\UI', s: '22 KB' },
+  { k: 'audio', n: 'rain_window_loop.flac', d: 'rain ambience loop soft rainy window glass weather', m: '1:00', p: 'D:\\SFX\\Weather', s: '6.3 MB' },
+  { k: 'audio', n: 'storm_heavy_rain.wav', d: 'rain ambience heavy storm thunder weather downpour', m: '2:30', p: 'D:\\SFX\\Weather', s: '25.9 MB' },
+  { k: 'audio', n: 'boom_far_02.wav', d: 'distant explosion boom far rumble blast', m: '0:05', p: 'D:\\Sample packs\\Explosions', s: '1.4 MB' },
+  { k: 'audio', n: 'wind_howl_cave.ogg', d: 'wind howl cave ambience ambient cold eerie', m: '1:30', p: 'D:\\SFX\\Ambience', s: '1.9 MB' },
+  { k: 'image', n: 'hallway_yellow.png', d: 'creepy yellow empty hallway office liminal corridor', m: '1920 × 1080', p: 'D:\\Refs\\Interiors', a: 'hall', s: '2.2 MB' },
+  { k: 'image', n: 'forest_fog_03.jpg', d: 'foggy forest trees mist creepy misty rain', m: '4000 × 3000', p: 'D:\\Refs\\Nature', a: 'forest', s: '3.1 MB' },
+  { k: 'image', n: 'brick_wall_02.jpg', d: 'red brick wall texture old bricks', m: '2048 × 2048', p: 'D:\\Textures\\Walls', a: 'brick', s: '4.7 MB' },
+  { k: 'image', n: 'window_drops_ref.webp', d: 'rain on a window glass drops grey rainy wet', m: '2400 × 1600', p: 'D:\\Refs\\Weather', a: 'rain', s: '880 KB' },
+  { k: 'image', n: 'cave_mouth.png', d: 'dark cave entrance rock creepy', m: '2560 × 1440', p: 'D:\\Refs\\Nature', a: 'cave', s: '3.6 MB' },
+  { k: 'video', n: 'broll_city_rain.mp4', d: 'city street rain night cars rainy wet', m: '0:22', p: 'E:\\Footage\\B-roll', a: 'city', t: '0:09', s: '88.0 MB' },
+  { k: 'video', n: 'explosion_test.mp4', d: 'distant explosion fire smoke blast', m: '0:12', p: 'E:\\Footage\\VFX', a: 'cave', t: '0:04', s: '41.0 MB' },
+]
+const STOP = new Set(['a', 'an', 'the', 'on', 'of', 'in', 'with', 'where', 'im', 'i', 'and', 'to', 'my', 'that', 'for', 'some', 'me'])
+const tokens = s => s.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').split(' ').filter(w => w && !STOP.has(w))
+const same = (q, w) => q === w || (q.length >= 5 && w.length >= 5 && q.slice(0, 5) === w.slice(0, 5))
+
+function search(query, kind = 'all') {
+  const qs = tokens(query)
+  if (!qs.length) return []
+  return LIB
+    .filter(f => kind === 'all' || f.k === kind)
+    .map(f => {
+      const ws = tokens(f.d + ' ' + f.n.replace(/[_.\-]/g, ' '))
+      return { f, s: qs.filter(q => ws.some(w => same(q, w))).length / qs.length }
+    })
+    .filter(r => r.s > 0)
+    .sort((a, b) => b.s - a.s)
+    .slice(0, 9)
+    .map(r => r.f)
+}
+console.assert(search('creepy door creak')[0].k === 'audio', 'demo search ranking')
+console.assert(search('red brick wall', 'audio').length === 0, 'kind filter')
+
+function wave(name, bars = 40) {
+  let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0
+  const rnd = () => ((h = (h * 1664525 + 1013904223) >>> 0) / 2 ** 32)
+  const w = 200 / bars
+  let out = ''
+  for (let i = 0; i < bars; i++) {
+    const v = 6 + rnd() * 34 * Math.sin((i / bars) * Math.PI) + rnd() * 8
+    out += `<rect x="${(i * w + w * 0.2).toFixed(1)}" y="${(50 - v).toFixed(1)}" width="${(w * 0.6).toFixed(1)}" height="${(v * 2).toFixed(1)}" rx="1" fill="currentColor"/>`
+  }
+  return `<svg class="wave" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true">${out}</svg>`
+}
+const KIND = { image: 'Image', audio: 'Sound', video: 'Video' }
+const esc = s => s.replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' })[c])
+
+const q = document.getElementById('q'), out = document.getElementById('results'), strip = document.getElementById('strip')
+const countEl = document.getElementById('count'), details = document.getElementById('details')
+let kind = 'all', selected = null
+
+for (const b of document.querySelectorAll('.kind')) {
+  const k = b.dataset.kind
+  b.querySelector('small').textContent = k === 'all' ? LIB.length : LIB.filter(f => f.k === k).length
+}
+
+const folder = p => p.split('\\').pop()
+function card(f, i) {
+  if (kind === 'audio') {
+    return `<button class="row" style="animation-delay:${i * 35}ms" aria-pressed="${f.n === selected}" data-n="${f.n}" title="${f.p}\\${f.n}">
+      <i>∿</i><span class="t"><span>${f.n}</span><small>${folder(f.p)} · ${f.m}</small></span>${wave(f.n, 60)}</button>`
+  }
+  const art = `<div class="thumb ${f.a ? 'a-' + f.a : ''}">${f.k === 'audio' ? wave(f.n) : ''}${f.k === 'video' ? `<span class="tc">best ${f.t}</span>` : ''}</div>`
+  return `<button class="card k-${f.k}" style="animation-delay:${i * 35}ms" aria-pressed="${f.n === selected}" data-n="${f.n}" title="${f.p}\\${f.n}">
+    ${art}<span class="cap"><i></i><span>${f.n}</span></span></button>`
+}
+function drawDetails() {
+  const f = LIB.find(x => x.n === selected)
+  if (!f) { details.innerHTML = '<p class="none">Click a file to see its details.</p>'; return }
+  const app = { image: 'Photoshop', video: 'Premiere', audio: 'Audacity' }[f.k]
+  const size = f.k === 'image' ? ['Dimensions', f.m] : ['Length', f.m]
+  details.innerHTML = `<div class="pv ${f.a ? 'a-' + f.a : ''}">${f.k === 'audio' ? wave(f.n, 56) : ''}</div>
+    <h4>${f.n}</h4>
+    <div class="acts"><span>Edit in ${app}</span><span>Show in folder</span></div>
+    <dl><dt>Type</dt><dd>${KIND[f.k]} · ${f.n.split('.').pop().toUpperCase()}</dd><dt>${size[0]}</dt><dd>${size[1]}</dd>
+    <dt>Size</dt><dd>${f.s}</dd><dt>Folder</dt><dd>${f.p}</dd>${f.k === 'video' ? `<dt>Best moment</dt><dd>${f.t}</dd>` : ''}</dl>`
+}
+function select(name) { selected = name; render() }
+
+function render() {
+  const hits = search(q.value, kind)
+  countEl.innerHTML = `<b>${hits.length} ${hits.length === 1 ? 'file' : 'files'}</b>`
+  // closest sounds: the best sound matches of a search in Everything, in their own row
+  const sounds = kind === 'all' ? search(q.value, 'audio').slice(0, 4) : []
+  strip.hidden = !sounds.length
+  strip.innerHTML = sounds.length ? `<div class="strip-head"><b>Closest sounds</b><span>hover to listen · drag into your DAW</span></div>
+    <div class="strip-items">${sounds.map((f, i) => `<button class="sitem" style="animation-delay:${i * 40}ms" aria-pressed="${f.n === selected}" data-n="${f.n}">${wave(f.n, 30)}<span>${f.n}</span></button>`).join('')}</div>` : ''
+  out.classList.toggle('rows', kind === 'audio')
+  out.innerHTML = hits.length ? hits.map(card).join('')
+    : `<p class="empty">Nothing in the example library matches “${esc(q.value)}”. Try one of the suggestions above.</p>`
+  if (selected === null && hits.length) selected = hits[0].n
+  drawDetails()
+  for (const el of document.querySelectorAll('[data-n]')) { el.setAttribute('aria-pressed', el.dataset.n === selected); el.onclick = () => select(el.dataset.n) }
+}
+q.addEventListener('input', () => { selected = null; render() })
+document.querySelectorAll('.tries button').forEach(b => b.addEventListener('click', () => { q.value = b.textContent; selected = null; render() }))
+document.querySelectorAll('.kind').forEach(b => b.addEventListener('click', () => {
+  kind = b.dataset.kind
+  document.querySelectorAll('.kind').forEach(c => c.setAttribute('aria-pressed', c === b))
+  selected = null
+  render()
+}))
+render()
+</script>
+</body>
+</html>
